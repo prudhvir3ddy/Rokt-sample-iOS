@@ -39,22 +39,30 @@ class ViewController: UIViewController, CLLocationManagerDelegate {
 
     // Location manager for handling location permissions
     let locationManager = CLLocationManager()
+    
+    @objc private func mPInit(_ notification: Notification) {
+        print("mParticle init completed")
+
+        self.callRokt()
+    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .white
 
+        NotificationCenter.default.addObserver(
+                    self,
+                    selector: #selector(mPInit(_:)),
+                    name: NSNotification.Name(mParticleDidFinishInitializing),  // Cleaner reference
+                    object: nil
+                )
+        
         Rokt.globalEvents() { roktEvent in
             if let initEvent = roktEvent as? RoktEvent.InitComplete {
                 print("Rokt init completed with status: \(initEvent.success)")
                 self.updateRoktStatus("Rokt Status: Initialized ✅", color: .systemGreen)
-
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                    self.callRokt()
-                }
             }
         }
-        setupRoktEvents()
 
         // Add UI elements
         view.addSubview(statusLabel)
@@ -217,6 +225,8 @@ class ViewController: UIViewController, CLLocationManagerDelegate {
 
     @objc func callRokt() {
         print("Call Rokt button tapped")
+        
+        setupRoktEvents()
 
         // Update UI to show Rokt is being called
         updateRoktStatus("Rokt Status: Calling Rokt...", color: .systemOrange)
