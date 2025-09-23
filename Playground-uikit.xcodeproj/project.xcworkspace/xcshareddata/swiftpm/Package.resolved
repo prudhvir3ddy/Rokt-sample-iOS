@@ -6,8 +6,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/mparticle-integrations/mparticle-apple-integration-rokt.git",
       "state" : {
-        "revision" : "603dee4c9f48860d8dc68a69e8b4067aa5dbc0db",
-        "version" : "8.3.0"
+        "revision" : "0a3b83fd60df0c272beaa8411fbf4c3418ff95b6",
+        "version" : "8.3.2"
       }
     },
     {
@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/mParticle/mparticle-apple-sdk",
       "state" : {
-        "revision" : "9e9e83a326b74504a8b3b54475b7c4ace2548869",
-        "version" : "8.36.0"
+        "revision" : "804edda4e76634c84a11556a772e1764b30e1d8f",
+        "version" : "8.39.0"
       }
     },
     {
@@ -24,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/ROKT/rokt-sdk-ios",
       "state" : {
-        "revision" : "c62e1214122b7683505909915a3ea9880e6a1f6a",
-        "version" : "4.11.0"
+        "revision" : "8480b8ee9ecd081b5abed6f366a2889153749f34",
+        "version" : "4.14.0"
       }
     }
   ],

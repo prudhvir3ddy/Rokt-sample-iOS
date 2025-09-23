@@ -16,14 +16,14 @@ class ViewController: UIViewController, CLLocationManagerDelegate {
         label.numberOfLines = 2
         return label
     }()
-    
+
     let roktEmbedView: MPRoktEmbeddedView = {
         let view = MPRoktEmbeddedView()
         view.translatesAutoresizingMaskIntoConstraints = false
         view.isAccessibilityElement = true
         return view
     }()
-        
+
     // Button to call Rokt
     let roktButton: UIButton = {
         let button = UIButton(type: .system)
@@ -36,16 +36,26 @@ class ViewController: UIViewController, CLLocationManagerDelegate {
         button.contentEdgeInsets = UIEdgeInsets(top: 12, left: 24, bottom: 12, right: 24)
         return button
     }()
-    
+
     // Location manager for handling location permissions
     let locationManager = CLLocationManager()
 
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .white
-        
+
+        Rokt.globalEvents() { roktEvent in
+            if let initEvent = roktEvent as? RoktEvent.InitComplete {
+                print("Rokt init completed with status: \(initEvent.success)")
+                self.updateRoktStatus("Rokt Status: Initialized ✅", color: .systemGreen)
+
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                    self.callRokt()
+                }
+            }
+        }
         setupRoktEvents()
-        
+
         // Add UI elements
         view.addSubview(statusLabel)
         view.addSubview(roktButton)
@@ -53,28 +63,29 @@ class ViewController: UIViewController, CLLocationManagerDelegate {
 
         // Set up constraints
         NSLayoutConstraint.activate([
-            // Constraints for the status label
+            // Status label constraints
             statusLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            statusLabel.centerYAnchor.constraint(equalTo: view.centerYAnchor, constant: -60),
+            statusLabel.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 50),
             statusLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             statusLabel.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-            
-            // Constraints for the Rokt button
+
+            // Button constraints
             roktButton.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            roktButton.centerYAnchor.constraint(equalTo: view.centerYAnchor),
-            
+            roktButton.topAnchor.constraint(equalTo: statusLabel.bottomAnchor, constant: 40),
+
+            // Rokt embed view constraints
             roktEmbedView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
-            roktEmbedView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: 16),
-            roktEmbedView.topAnchor.constraint(equalTo: roktButton.bottomAnchor, constant: 16)
-            
+            roktEmbedView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
+            roktEmbedView.topAnchor.constraint(equalTo: roktButton.bottomAnchor, constant: 20),
+            roktEmbedView.bottomAnchor.constraint(lessThanOrEqualTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -20)
         ])
-        
+
         // Add target action for the button
         roktButton.addTarget(self, action: #selector(callRokt), for: .touchUpInside)
-        
+
         // Setup location manager
         setupLocationManager()
-        
+
         // Request location permission immediately when view loads
         requestLocationPermission()
     }
@@ -83,7 +94,6 @@ class ViewController: UIViewController, CLLocationManagerDelegate {
         MParticle.sharedInstance().rokt.events("RoktLayout", onEvent: { roktEvent in
                 if let event = roktEvent as? MPRoktEvent.MPRoktInitComplete {
                     print("Rokt init completed with status: \(event.success)")
-                    self.updateRoktStatus("Rokt Status: Initialized ✅", color: .systemGreen)
                 } else if let _ = roktEvent as? MPRoktEvent.MPRoktShowLoadingIndicator {
                     print("Rokt show loading")
                     self.updateRoktStatus("Rokt Status: Loading...", color: .systemOrange)
@@ -123,23 +133,23 @@ class ViewController: UIViewController, CLLocationManagerDelegate {
                 }
         })
     }
-    
+
     // Helper method to update UI status
     func updateRoktStatus(_ text: String, color: UIColor) {
         statusLabel.text = text
         statusLabel.textColor = color
     }
-    
-    
+
+
     func setupLocationManager() {
         locationManager.delegate = self
         locationManager.desiredAccuracy = kCLLocationAccuracyBest
     }
-    
+
     func requestLocationPermission() {
         let status = locationManager.authorizationStatus
         print("Current authorization status: \(status.rawValue)")
-        
+
         switch status {
         case .notDetermined:
             print("Requesting location permission...")
@@ -155,30 +165,30 @@ class ViewController: UIViewController, CLLocationManagerDelegate {
             break
         }
     }
-    
+
     func showLocationPermissionAlert() {
         let alert = UIAlertController(
             title: "Location Permission Required",
             message: "This app needs location access to provide better services. Please enable location access in Settings.",
             preferredStyle: .alert
         )
-        
+
         alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
         alert.addAction(UIAlertAction(title: "Settings", style: .default) { _ in
             if let settingsUrl = URL(string: UIApplication.openSettingsURLString) {
                 UIApplication.shared.open(settingsUrl)
             }
         })
-        
+
         present(alert, animated: true)
     }
-    
+
     func startLocationUpdates() {
         locationManager.startUpdatingLocation()
     }
-    
+
     // MARK: - CLLocationManagerDelegate
-    
+
     func locationManager(_ manager: CLLocationManager, didChangeAuthorization status: CLAuthorizationStatus) {
         switch status {
         case .authorizedWhenInUse, .authorizedAlways:
@@ -192,35 +202,31 @@ class ViewController: UIViewController, CLLocationManagerDelegate {
             break
         }
     }
-    
+
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         guard let location = locations.last else { return }
         print("Location updated: \(location.coordinate.latitude), \(location.coordinate.longitude)")
-        
+
         // Stop updating location after getting the first update
         locationManager.stopUpdatingLocation()
     }
-    
+
     func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
         print("Location manager failed with error: \(error.localizedDescription)")
     }
-    
+
     @objc func callRokt() {
         print("Call Rokt button tapped")
-        
+
         // Update UI to show Rokt is being called
         updateRoktStatus("Rokt Status: Calling Rokt...", color: .systemOrange)
-        
+
         // Create Rokt view with dynamic height (only set width, height will be determined by content)
         let attributes = [
-            "email": "prudhvi@gmail.com",
-            "firstname": "Jenny",
-            "lastname": "Smith",
-            "billingzipcode": "07762",
-            "confirmationref": "54321",
+            "email": "prudhvireddy220@gmail.com",
             "country": "uk"
         ]
-        
+
         let callbacks = MPRoktEventCallback()
         callbacks.onLoad = {
             // Optional callback for when the Rokt placement loads
@@ -251,8 +257,8 @@ class ViewController: UIViewController, CLLocationManagerDelegate {
         let embeddedViews = ["RoktEmbedded1": roktEmbedView]
         let roktConfig = MPRoktConfig()
         roktConfig.colorMode = .system
+        roktConfig.cacheAttributes = attributes
         MParticle.sharedInstance().rokt.selectPlacements("helperstage", attributes: attributes, embeddedViews: embeddedViews, config: roktConfig, callbacks: callbacks)
     }
 
 }
- 

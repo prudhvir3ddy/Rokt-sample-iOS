@@ -591,7 +591,7 @@
 			repositoryURL = "https://github.com/mParticle/mparticle-apple-sdk";
 			requirement = {
 				kind = exactVersion;
-				version = 8.36.0;
+				version = 8.39.0;
 			};
 		};
 		A4B988372E3BFEDB000C7B58 /* XCRemoteSwiftPackageReference "mparticle-apple-integration-rokt" */ = {
@@ -599,7 +599,7 @@
 			repositoryURL = "https://github.com/mparticle-integrations/mparticle-apple-integration-rokt.git";
 			requirement = {
 				kind = exactVersion;
-				version = 8.3.0;
+				version = 8.3.2;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
