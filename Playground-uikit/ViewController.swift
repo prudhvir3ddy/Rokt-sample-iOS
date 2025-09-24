@@ -48,13 +48,9 @@ class ViewController: UIViewController, CLLocationManagerDelegate {
             if let initEvent = roktEvent as? RoktEvent.InitComplete {
                 print("Rokt init completed with status: \(initEvent.success)")
                 self.updateRoktStatus("Rokt Status: Initialized ✅", color: .systemGreen)
-
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                    self.callRokt()
-                }
+                self.callRokt()
             }
         }
-        setupRoktEvents()
 
         // Add UI elements
         view.addSubview(statusLabel)
@@ -90,50 +86,6 @@ class ViewController: UIViewController, CLLocationManagerDelegate {
         requestLocationPermission()
     }
     
-    func setupRoktEvents() {
-        MParticle.sharedInstance().rokt.events("RoktLayout", onEvent: { roktEvent in
-                if let event = roktEvent as? MPRoktEvent.MPRoktInitComplete {
-                    print("Rokt init completed with status: \(event.success)")
-                } else if let _ = roktEvent as? MPRoktEvent.MPRoktShowLoadingIndicator {
-                    print("Rokt show loading")
-                    self.updateRoktStatus("Rokt Status: Loading...", color: .systemOrange)
-                } else if let _ = roktEvent as? MPRoktEvent.MPRoktHideLoadingIndicator {
-                    print("Rokt hide loading")
-                    self.updateRoktStatus("Rokt Status: Ready", color: .systemBlue)
-                } else if let _ = roktEvent as? MPRoktEvent.MPRoktPlacementInteractive {
-                    print("Rokt interactive placement")
-                    self.updateRoktStatus("Rokt Status: Interactive", color: .systemPurple)
-                } else if let _ = roktEvent as? MPRoktEvent.MPRoktPlacementReady {
-                    print("Rokt placement ready")
-                    self.updateRoktStatus("Rokt Status: Placement Ready", color: .systemGreen)
-                } else if let _ = roktEvent as? MPRoktEvent.MPRoktOfferEngagement {
-                    print("Rokt offer engagement")
-                    self.updateRoktStatus("Rokt Status: Offer Engaged", color: .systemTeal)
-                } else if let _ = roktEvent as? MPRoktEvent.MPRoktOpenUrl {
-                    print("Rokt open url")
-                    self.updateRoktStatus("Rokt Status: URL Opened", color: .systemIndigo)
-                } else if let _ = roktEvent as? MPRoktEvent.MPRoktPositiveEngagement {
-                    print("Rokt MPRoktPositiveEngagement")
-                    self.updateRoktStatus("Rokt Status: Positive Engagement ⭐", color: .systemYellow)
-                } else if let _ = roktEvent as? MPRoktEvent.MPRoktPlacementClosed {
-                    print("Rokt MPRoktPlacementClosed")
-                    self.updateRoktStatus("Rokt Status: Placement Closed", color: .systemGray)
-                } else if let _ = roktEvent as? MPRoktEvent.MPRoktPlacementCompleted {
-                    print("Rokt MPRoktPlacementCompleted")
-                    self.updateRoktStatus("Rokt Status: Completed ✅", color: .systemGreen)
-                } else if let _ = roktEvent as? MPRoktEvent.MPRoktPlacementFailure {
-                    print("Rokt MPRoktPlacementFailure")
-                    self.updateRoktStatus("Rokt Status: Failed ❌", color: .systemRed)
-                } else if let _ = roktEvent as? MPRoktEvent.MPRoktFirstPositiveEngagement {
-                    print("Rokt MPRoktFirstPositiveEngagement")
-                    self.updateRoktStatus("Rokt Status: First Engagement 🎉", color: .systemMint)
-                } else if let _ = roktEvent as? MPRoktEvent.MPRoktCartItemInstantPurchase {
-                    print("Rokt MPRoktCartItemInstantPurchase")
-                    self.updateRoktStatus("Rokt Status: Instant Purchase 🛒", color: .systemCyan)
-                }
-        })
-    }
-
     // Helper method to update UI status
     func updateRoktStatus(_ text: String, color: UIColor) {
         statusLabel.text = text
@@ -257,7 +209,7 @@ class ViewController: UIViewController, CLLocationManagerDelegate {
         let embeddedViews = ["RoktEmbedded1": roktEmbedView]
         let roktConfig = MPRoktConfig()
         roktConfig.colorMode = .system
-        roktConfig.cacheAttributes = attributes
+//        roktConfig.cacheAttributes = attributes
         MParticle.sharedInstance().rokt.selectPlacements("helperstage", attributes: attributes, embeddedViews: embeddedViews, config: roktConfig, callbacks: callbacks)
     }
 

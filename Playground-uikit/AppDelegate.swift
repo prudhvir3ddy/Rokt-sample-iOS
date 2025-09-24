@@ -7,6 +7,7 @@
 
 import UIKit
 import mParticle_Apple_SDK
+import Rokt_Widget
 
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -15,11 +16,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
-            let options = MParticleOptions(key: "",
-                                           secret: "") // TODO: Add Key and Secret
+        DispatchQueue.main.asyncAfter(deadline: .now() + 5) {
+            let options = MParticleOptions(key: "us2-47601f2c7a67ea478dab38958b6a178f",
+                                           secret: "tmlCjlspFNeyhRJpZM7KjE3iOfVZjUb9xbvD9O2o38Q5Sodx6HzC91CJJGcPv-FH") // TODO: Add Key and Secret
             options.environment = .development
             options.logLevel = .verbose
+            Rokt.setLoggingEnabled(enable: true)
 
             MParticle.sharedInstance().start(with: options)
         }
